@@ -1,34 +1,44 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { Routes, Route } from 'react-router-dom'
+//import { useState, useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import SongList from './pages/SongList.jsx'
+import SongDetail from './pages/SongDetail.jsx'
+import { getSongList } from './api/songApi'
 
 function App() {
-  const [count, setCount] = useState(0)
+  // const [songs, setSongs] = useState([])
+
+  // useEffect(() => {
+  //   const fetchSongs = async () => {
+  //     try {
+  //       const data = await getSongList()
+  //       setSongs(data)
+  //     } catch (err) {
+  //       console.error("Failed to fetch songs:", err)
+  //     }
+  //   }
+
+  //   fetchSongs()
+  // }, [])
+
+  const { data: songs, isLoading, isError, error } = useQuery({
+    queryKey: ['songs'],
+    queryFn: getSongList
+  })
+
+  if (isLoading) {
+    return <p className="text-center mt-10">Loading...</p>
+  }
+
+  if (isError) {
+    return <p className="text-center mt-10">오류 발생: {error.message}</p>
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <Routes>
+      <Route path="/" element={<SongList songs={songs} />} />
+      <Route path="/song/:id" element={<SongDetail songs={songs} />} />
+    </Routes>
   )
 }
 
